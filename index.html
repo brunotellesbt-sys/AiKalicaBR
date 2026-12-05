@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Traçado — Planejador de redes</title>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header><div><strong>Traçado</strong><span>Planejador de redes</span></div><button id="export">Exportar JSON</button></header>
+<main>
+  <section class="workspace" aria-labelledby="title">
+    <div class="toolbar"><h1 id="title">Rede de transporte</h1><label>Cenário <select id="scenario"></select></label><button id="duplicate">Duplicar cenário</button></div>
+    <canvas id="map" width="900" height="560" aria-label="Mapa esquemático da rede. Use o formulário Estação para posicionar pontos por coordenadas."></canvas>
+    <p id="status" role="status">Clique no mapa para preencher as coordenadas de uma estação.</p>
+    <section class="comparison"><label>Comparar com <select id="compare"></select></label><div id="metrics"></div></section>
+  </section>
+  <aside aria-label="Ferramentas de edição">
+    <form id="station">
+      <h2>Estação</h2>
+      <label>Nome <input name="name" required maxlength="40"></label>
+      <div class="pair"><label>X <input name="x" type="number" min="15" max="885" required></label><label>Y <input name="y" type="number" min="15" max="545" required></label></div>
+      <button type="submit">Adicionar estação</button>
+    </form>
+    <form id="link">
+      <h2>Trecho</h2>
+      <label>Origem <select name="from" required></select></label>
+      <label>Destino <select name="to" required></select></label>
+      <label>Modal <select name="mode"><option>Metrô</option><option>VLT</option><option>Ônibus</option></select></label>
+      <button type="submit">Adicionar trecho</button>
+    </form>
+    <section><h2>Rede do cenário</h2><ul id="inventory"></ul></section>
+  </aside>
+</main>
+</body>
+</html>

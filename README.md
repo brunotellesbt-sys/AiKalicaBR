@@ -22,3 +22,9 @@ Projeto de trabalho para evoluir o [MetroSystem](https://metrosystemgame.com/), 
 5. Implementar uma melhoria pequena, como duplicar uma linha para planejar uma variante. Conferir estações compartilhadas e compatibilidade com os mapas existentes antes de publicar.
 
 A pilha técnica e o formato interno serão confirmados ao importar o código-fonte. Este esboço contém o plano de trabalho.
+
+## Protótipo Traçado
+
+O Traçado é um editor experimental de redes esquemáticas. Permite adicionar e remover estações e trechos multimodais, duplicar cenários, comparar quantidade de estações e trechos e medir a extensão em unidades do desenho. As redes ficam salvas no navegador e podem ser exportadas em JSON.
+
+Na raiz, execute `python3 -m http.server 3000` e abra `http://localhost:3000`. O protótipo usa HTML, CSS e JavaScript sem dependências externas. O mapa de demonstração é fictício. A simulação de veículos, as distâncias geográficas e a importação de mapas ficam para etapas futuras.

@@ -1,0 +1,33 @@
+:root {
+  color-scheme: light;
+  font: 16px/1.45 system-ui, sans-serif;
+  color: #16332e;
+  background: #edf1e7;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+header, main { padding: 18px clamp(16px, 4vw, 58px); }
+header { display: flex; justify-content: space-between; align-items: center; gap: 15px; background: #16332e; color: #fff; }
+header strong { font-size: 1.55rem; margin-right: 14px; }
+header span { color: #c4d5c8; }
+main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 285px); gap: 20px; max-width: 1500px; margin: auto; }
+.workspace, aside > * { background: #fffdf6; border: 1px solid #d5dfd0; border-radius: 14px; padding: 16px; }
+aside { display: grid; gap: 12px; align-content: start; }
+h1, h2, p { margin: 0; }
+h1 { font-size: clamp(1.25rem, 3vw, 2rem); margin-right: auto; }
+h2 { font-size: 1rem; }
+.toolbar, .comparison, #metrics { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+canvas { display: block; width: 100%; height: auto; margin: 14px 0 8px; background: #f3f4e8; border: 1px solid #d5dfd0; border-radius: 10px; cursor: crosshair; }
+#status { min-height: 3em; font-size: .9rem; }
+.comparison { border-top: 1px solid #d5dfd0; padding-top: 12px; }
+#metrics span { background: #e7eee2; padding: 5px 9px; border-radius: 7px; }
+form, .pair, form label { display: grid; gap: 8px; }
+.pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+button, input, select { font: inherit; border: 1px solid #a9beb0; border-radius: 7px; padding: 6px 9px; min-width: 0; color: inherit; background: #fff; }
+button { background: #185747; color: #fff; cursor: pointer; }
+button:hover { background: #256a57; }
+button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px solid #ac6a14; outline-offset: 2px; }
+ul { list-style: none; padding: 0; margin: 8px 0 0; }
+li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 4px 0; overflow-wrap: anywhere; }
+li button { font-size: .8rem; }
+@media (max-width: 780px) { main { grid-template-columns: 1fr; } header span { display: none; } }
