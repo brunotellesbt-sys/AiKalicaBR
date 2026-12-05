@@ -1,3 +1,5 @@
+import { coverageRadius, distance, districts, evaluateNetwork, missions, modes, shiftSeconds } from './operation.mjs';
+
 const get = (id) => document.getElementById(id);
 const map = get('map');
 const context = map.getContext('2d');
@@ -5,6 +7,8 @@ const stationForm = get('station');
 const linkForm = get('link');
 const scenarioSelect = get('scenario');
 const compareSelect = get('compare');
+const missionSelect = get('mission');
+const runButton = get('run');
 const storageKey = 'tracado-network-v1';
 const colors = { Metrô: '#16705e', VLT: '#914623', Ônibus: '#5546a5' };
 
@@ -22,10 +26,13 @@ let scenarios = [{
   ],
 }];
 let active = scenarios[0].id;
+let missionId = missions[0].id;
+let animation = null;
 try {
   const saved = JSON.parse(localStorage.getItem(storageKey));
   if (saved?.scenarios?.length && saved.scenarios.some((item) => item.id === saved.active)) {
     ({ scenarios, active } = saved);
+    if (missions.some(({ id }) => id === saved.missionId)) missionId = saved.missionId;
   }
 } catch {
   announce('O armazenamento local está indisponível. A rede inicial foi carregada.');
@@ -57,7 +64,7 @@ function stats(scenario) {
   ];
 }
 
-function draw(scenario) {
+function draw(scenario, elapsed = null) {
   context.clearRect(0, 0, map.width, map.height);
   context.beginPath();
   context.strokeStyle = '#dce5d6';
@@ -71,6 +78,16 @@ function draw(scenario) {
     context.lineTo(map.width, y);
   }
   context.stroke();
+  context.font = '600 15px system-ui';
+  context.textAlign = 'center';
+  for (const district of districts) {
+    context.beginPath();
+    context.arc(district.x, district.y, coverageRadius, 0, 2 * Math.PI);
+    context.fillStyle = '#e5ecd9';
+    context.fill();
+    context.fillStyle = '#405943';
+    context.fillText(district.name, district.x, district.y + 37);
+  }
   const stations = new Map(scenario.stations.map((station) => [station.id, station]));
   for (const link of scenario.links) {
     const from = stations.get(link.from);
@@ -82,6 +99,17 @@ function draw(scenario) {
     context.lineCap = 'round';
     context.strokeStyle = colors[link.mode];
     context.stroke();
+    if (elapsed !== null) {
+      const travel = elapsed * modes[link.mode].speed / distance(from, to) % 2;
+      const fraction = travel <= 1 ? travel : 2 - travel;
+      context.beginPath();
+      context.arc(from.x + (to.x - from.x) * fraction, from.y + (to.y - from.y) * fraction, 7, 0, 2 * Math.PI);
+      context.fillStyle = '#f9bc55';
+      context.fill();
+      context.lineWidth = 2;
+      context.strokeStyle = '#16332e';
+      context.stroke();
+    }
   }
   context.font = '600 17px system-ui';
   for (const station of stations.values()) {
@@ -118,6 +146,7 @@ function render() {
     options(select, placeholders, select.value);
   }
   draw(scenario);
+  renderMission(scenario);
   const reference = scenarios.find(({ id }) => id === compareSelect.value);
   const baseline = reference ? stats(reference) : null;
   get('metrics').replaceChildren(...stats(scenario).map((value, index) => {
@@ -141,9 +170,26 @@ function render() {
   );
 }
 
+function renderMission(scenario) {
+  const mission = missions.find(({ id }) => id === missionId);
+  const { cost, covered } = evaluateNetwork(scenario);
+  get('objective').textContent = 'Conecte os cinco bairros e transporte ' + mission.target + ' passageiros em um turno.';
+  const balance = mission.budget - cost;
+  get('budget').textContent = 'Custo: ' + cost + ' / ' + mission.budget + ' créditos · Bairros com estação: ' + covered + '/' + districts.length;
+  get('budget').classList.toggle('over-budget', balance < 0);
+}
+
+function stopShift() {
+  if (animation !== null) cancelAnimationFrame(animation);
+  animation = null;
+  runButton.disabled = false;
+  get('result').textContent = '';
+}
+
 function save(message) {
+  stopShift();
   try {
-    localStorage.setItem(storageKey, JSON.stringify({ scenarios, active }));
+    localStorage.setItem(storageKey, JSON.stringify({ scenarios, active, missionId }));
   } catch {
     message += ' O navegador não conseguiu salvar esta alteração.';
   }
@@ -192,6 +238,42 @@ scenarioSelect.addEventListener('change', () => {
   save('Cenário selecionado.');
 });
 compareSelect.addEventListener('change', render);
+options(missionSelect, missions, missionId);
+missionSelect.addEventListener('change', () => {
+  missionId = missionSelect.value;
+  save('Desafio selecionado.');
+});
+runButton.addEventListener('click', () => {
+  const scenario = current();
+  const mission = missions.find(({ id }) => id === missionId);
+  const result = get('result');
+  const { cost, served, connected } = evaluateNetwork(scenario);
+  if (cost > mission.budget) {
+    result.textContent = 'Orçamento excedido em ' + (cost - mission.budget) + ' créditos. Ajuste a rede para operar.';
+    return;
+  }
+  if (!scenario.links.length) {
+    result.textContent = 'Construa pelo menos um trecho para iniciar a operação.';
+    return;
+  }
+  runButton.disabled = true;
+  result.textContent = 'Turno em andamento…';
+  const start = performance.now();
+  function frame(now) {
+    const elapsed = (now - start) / 1000;
+    draw(scenario, elapsed);
+    if (elapsed < shiftSeconds) {
+      animation = requestAnimationFrame(frame);
+      return;
+    }
+    animation = null;
+    runButton.disabled = false;
+    const won = connected === districts.length && served >= mission.target;
+    result.textContent = (won ? 'Missão concluída! ' : 'Meta pendente. ') +
+      served + ' de ' + mission.target + ' passageiros necessários e ' + connected + '/' + districts.length + ' bairros interligados.';
+  }
+  animation = requestAnimationFrame(frame);
+});
 get('duplicate').addEventListener('click', () => {
   const previous = current();
   const copy = structuredClone(previous);
