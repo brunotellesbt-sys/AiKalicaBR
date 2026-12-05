@@ -31,3 +31,9 @@ ul { list-style: none; padding: 0; margin: 8px 0 0; }
 li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 4px 0; overflow-wrap: anywhere; }
 li button { font-size: .8rem; }
 @media (max-width: 780px) { main { grid-template-columns: 1fr; } header span { display: none; } }
+.mission { display: grid; gap: 8px; margin-top: 14px; padding: 14px; background: #e7eee2; border-radius: 10px; }
+.mission p { font-size: .92rem; }
+#result { font-weight: 700; }
+#result:empty { display: none; }
+.over-budget { color: #8e2922; font-weight: 700; }
+button:disabled { opacity: .68; cursor: wait; }
