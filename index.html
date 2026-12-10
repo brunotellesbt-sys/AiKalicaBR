@@ -3,15 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Traçado — Planejador de redes</title>
+<title>Traçado — Jogo de redes</title>
 <link rel="stylesheet" href="style.css">
 <script type="module" src="app.js"></script>
 </head>
 <body>
-<header><div><strong>Traçado</strong><span>Planejador de redes</span></div><button id="export">Exportar JSON</button></header>
+<header><div><strong>Traçado</strong><span>Jogo de redes</span></div><button id="export">Exportar JSON</button></header>
 <main>
   <section class="workspace" aria-labelledby="title">
     <div class="toolbar"><h1 id="title">Rede de transporte</h1><label>Cenário <select id="scenario"></select></label><button id="duplicate">Duplicar cenário</button></div>
+    <section class="mission" aria-labelledby="mission-title">
+      <h2 id="mission-title">Missão de operação</h2>
+      <div class="toolbar">
+        <label>Desafio <select id="mission"></select></label>
+        <button id="run">Simular turno</button>
+      </div>
+      <p id="objective"></p>
+      <p id="budget"></p>
+      <p id="result" role="status"></p>
+    </section>
     <canvas id="map" width="900" height="560" aria-label="Mapa esquemático da rede. Use o formulário Estação para posicionar pontos por coordenadas."></canvas>
     <p id="status" role="status">Clique no mapa para preencher as coordenadas de uma estação.</p>
     <section class="comparison"><label>Comparar com <select id="compare"></select></label><div id="metrics"></div></section>
